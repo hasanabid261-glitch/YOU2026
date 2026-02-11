@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle with Abid</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffb6c1, #ff4d6d);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .input-group {
+      margin: 15px 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input.your-name {
+      background: #ff69b4;
+      color: #fff;
+    }
+
+    input.crush-name {
+      background: #ff1e56;
+      color: #fff;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.8);
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      border-radius: 30px;
+      border: none;
+      background: #fff;
+      color: #ff1e56;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    /* Game Scene */
+    .scene {
+      display: none;
+    }
+
+    .arena {
+      position: relative;
+      height: 200px;
+      margin-top: 20px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .character {
+      position: absolute;
+      bottom: 20px;
+      width: 50px;
+      height: 90px;
+    }
+
+    /* Stickman parts */
+    .stickman {
+      position: relative;
+      width: 50px;
+      height: 90px;
+    }
+
+    .head {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      margin: 0 auto;
+    }
+
+    .body {
+      width: 4px;
+      height: 30px;
+      background: #fff;
+      margin: 0 auto;
+    }
+
+    .arm {
+      width: 25px;
+      height: 3px;
+      background: #fff;
+      position: absolute;
+      top: 28px;
+    }
+
+    .arm.left { left: -10px; transform: rotate(-20deg); }
+    .arm.right { right: -10px; transform: rotate(20deg); }
+
+    .leg {
+      width: 25px;
+      height: 3px;
+      background: #fff;
+      position: absolute;
+      top: 60px;
+    }
+
+    .leg.left { left: -8px; transform: rotate(30deg); }
+    .leg.right { right: -8px; transform: rotate(-30deg); }
+
+    .abid {
+      background: #ff69b4;
+      left: 20px;
+    }
+
+    .crush {
+      background: #ff1e56;
+      right: 20px;
+    }
+
+    .dialogue {
+      margin-top: 15px;
+      min-height: 60px;
+      font-size: 14px;
+    }
+
+    .proposal {
+      display: none;
+    }
+
+    .quotes {
+      display: none;
+      margin-top: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .heart {
+      font-size: 24px;
+    }
+  @keyframes jump {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-60px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes dash {
+      0% { left: 20px; }
+      100% { left: 230px; }
+    }
+
+    @keyframes hit {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-10px); }
+      100% { transform: translateX(0); }
+    }
+
+    .prepare {
+      box-shadow: 0 0 15px rgba(255,255,255,0.8);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- START SCREEN -->
+  <div class="card" id="startScreen">
+    <h1>💖 Battle with Abid 💖</h1>
+
+    <div class="input-group">
+      <input class="your-name" id="yourName" placeholder="Your Name" />
+    </div>
+
+    <div class="input-group">
+      <input class="crush-name" id="crushName" placeholder="Your Crush's Name" />
+    </div>
+
+    <button onclick="startGame()">Enter</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="card scene" id="gameScreen">
+    <h1>⚔️ Battle Begins ⚔️</h1>
+
+    <div class="arena">
+      <div class="character abid" id="abid">
+        <div class="stickman">
+          <div class="head"></div>
+          <div class="body"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+      </div>
+      <div class="character crush" id="crush">
+        <div class="stickman">
+          <div class="head"></div>
+          <div class="body"></div>
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialogue" id="dialogue"></div>
+  </div>
+
+  <!-- PROPOSAL SCREEN -->
+  <div class="card proposal" id="proposalScreen">
+    <h1>💌 Proposal 💌</h1>
+    <p id="proposalText"></p>
+    <button onclick="showQuotes()">Yes 💕</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="card quotes" id="quotesScreen">
+    <h1>💖 Happy Valentine 💖</h1>
+    <p id="finalQuotes"></p>
+    <div class="heart">❤️ 💗 ❤️</div>
+  </div>
+
+<audio id="jumpSound" src="https://assets.mixkit.co/sfx/preview/mixkit-quick-jump-arcade-game-239.wav"></audio>
+<audio id="hitSound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-retro-changing-tab-206.wav"></audio>
+<audio id="winSound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.wav"></audio>
+
+<script>
+  let yourName = "";
+  let crushName = "";
+
+  function startGame() {
+    yourName = document.getElementById('yourName').value || 'You';
+    crushName = document.getElementById('crushName').value || 'Crush';
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+
+    document.getElementById('crush').innerText = crushName;
+
+    playDialogue();
+  }
+
+  function playDialogue() {
+    const dialogue = document.getElementById('dialogue');
+
+    dialogue.innerText = `${crushName}: "I have got her love, I have a good face and I will have her. What do you have?"`;
+
+    setTimeout(() => {
+      dialogue.innerText = `Abid: "I have the power of love."`;
+    }, 3000);
+
+    setTimeout(() => {
+      fightScene();
+    }, 5500);
+  }
+
+  function fightScene() {
+    const abid = document.getElementById('abid');
+    const crush = document.getElementById('crush');
+    const dialogue = document.getElementById('dialogue');
+
+    dialogue.innerText = 'The battle starts... 💥';
+
+    abid.classList.add('prepare');
+    crush.classList.add('prepare');
+
+    // Step 1: Abid jumps
+    setTimeout(() => {
+      dialogue.innerText = 'Abid jumps with the power of love! 💖';
+      document.getElementById('jumpSound').play();
+      abid.style.animation = 'jump 0.6s ease-in-out';
+    }, 1000);
+
+    // Step 2: Dash attack
+    setTimeout(() => {
+      abid.style.animation = 'dash 0.7s ease-in-out forwards';
+    }, 1700);
+
+    // Step 3: Crush gets hit
+    setTimeout(() => {
+      dialogue.innerText = `${crushName} is losing... 💔`;
+      document.getElementById('hitSound').play();
+      crush.style.animation = 'hit 0.6s ease-in-out';
+    }, 2500);
+
+    // Step 4: Victory
+    setTimeout(() => {
+      dialogue.innerText = 'Abid wins the battle with love! 💕';
+      document.getElementById('winSound').play();
+      crush.style.opacity = '0.3';
+    }, 3300);
+
+    // Move to proposal
+    setTimeout(() => {
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('proposalScreen').style.display = 'block';
+      document.getElementById('proposalText').innerText = `${yourName}, will you be my Valentine? 💘`;
+    }, 4500);
+  }
+
+  function showQuotes() {
+    document.getElementById('proposalScreen').style.display = 'none';
+    document.getElementById('quotesScreen').style.display = 'block';
+
+    document.getElementById('finalQuotes').innerHTML = `
+      Dear ${yourName},<br><br>
+      Love is not about winning battles,<br>
+      it's about choosing each other every day. 💗<br><br>
+      You are my favorite Valentine. 🌹
+    `;
+  }
+</script>
+
+</body>
+</html>
